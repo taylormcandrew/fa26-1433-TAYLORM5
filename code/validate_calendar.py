@@ -58,7 +58,7 @@ cal = standardize_one(UNIV, {"file": cal_file.name, "date": "date", "date_format
 cal = build_panel.add_timing(cal)
 cal["eligible"] = cal["category"].isin(config.ELIGIBLE_CATEGORIES)
 cal["eligible_alt"] = cal["category"].isin(config.ALT_ELIGIBLE_CATEGORIES)
-cal = build_panel.match_schools(cal, pd.read_csv(config.UNIVERSITIES))
+cal = build_panel.match_schools(cal, config.load_universities())
 cal = cal[cal["eligible"]].copy()
 
 rec = pd.read_csv(config.VISITS_CLEAN, dtype={"nces_id": str}, low_memory=False)

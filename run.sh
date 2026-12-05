@@ -27,6 +27,12 @@ python code/build_panel.py           # match visits to schools and ZIPs -> unive
 python code/estimate.py              # DiD, robustness, event studies -> output/
 python code/summary_stats.py         # Tables 1-2 and URM histograms -> output/
 
-# 5. Validation: scraped calendars vs CU Boulder's records
+# 5. Validation: public calendars vs records requests (CU Boulder, Montana State)
 python validation/compare_cu.py
 python validation/compare_cu_map.py
+python code/validate_calendar.py
+
+# 6. Paper exhibits (tables and figures, numbered as in the paper) and the slides
+python code/results_table.py         # DiD results table (HTML)
+python code/exhibits.py              # all tables and figures -> output/exhibits/
+(cd presentation && quarto render slides.qmd)   # slides read every number from output/

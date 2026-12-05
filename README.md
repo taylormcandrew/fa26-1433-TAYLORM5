@@ -23,6 +23,7 @@ Three steps also need programs outside Python:
 
 | Program | Needed by | Install (Mac) |
 |---|---|---|
+| Quarto | building the slides (`presentation/slides.qmd`) | https://quarto.org/docs/get-started/ |
 | tesseract + poppler | `code/prep_unk.py` (reads a scanned PDF by OCR) | `brew install tesseract poppler` |
 | textutil (built into macOS) or LibreOffice | `code/prep_montana_state.py` (old `.doc` files) | LibreOffice only if not on a Mac |
 
@@ -57,7 +58,9 @@ first run and then reused.
 | Match visits to high schools and ZIPs; university × cycle panel | `code/build_panel.py` | `data/derived/visits_clean.csv`, `panel_cycle.csv`, `panel_semester.csv`, `output/unmatched_schools.csv` |
 | Difference-in-differences, robustness, event studies | `code/estimate.py` | `output/tables/did_results.*`, `event_study_*.csv`, `leave_one_out.csv`, `descriptives.csv`, `trends_by_university.csv`, `prepost_by_university.csv`; `output/figures/trends.png`, `event_study_*.png` |
 | Summary tables and histograms for the data section | `code/summary_stats.py` | `output/tables/table1_sample.csv`, `table2_by_group.csv`, `summary_tables.html`; `output/figures/hist_urm_*.png` |
-| Validation: scraped calendar vs CU Boulder's records | `validation/compare_cu.py`, `compare_cu_map.py` | `validation/output/` |
+| Validation: public calendars vs records requests (CU Boulder, Montana State) | `validation/compare_cu.py`, `compare_cu_map.py`, `code/validate_calendar.py` | `validation/output/`, `output/tables/calendar_validation_montana_state.csv` |
+| Paper tables and figures, numbered as in the paper | `code/results_table.py`, `code/exhibits.py` | `output/tables/results_table.html`, `output/exhibits/` |
+| Slides (every number read from `output/`) | `presentation/slides.qmd` (Quarto) | `presentation/slides.html` |
 
 Every analysis choice (sample cycles, URM threshold, which events count, the treatment rules and
 each university's file layout) is in `code/config.py`.
@@ -101,7 +104,8 @@ the archive changes.
 |---|---|---|
 | `scraper/find_calendars.py` | finds universities' Slate event-calendar pages | `scraper/calendars.csv` |
 | `scraper/harvest.py` | collects every event from every archived copy of each calendar | `scraper/output/events.csv`, `coverage.csv` |
-| `scraper/extra_sites.py` | six universities with non-Slate schedules | `scraper/output/extra_events.csv` |
+| `scraper/extra_sites.py` | six universities with non-Slate schedules | `scraper/output/extra_events.csv`, `extra_coverage.csv` |
+| `scraper/check_archive.sh`, `check_candidates.sh`, `list_pages.sh` | count the archive's saved copies of candidate pages before and after SFFA, to decide which to harvest | printed to the screen; chosen pages go in `scraper/new_calendars.csv` / `calendars.csv` |
 | `validation/scrape_cu.py` | CU Boulder's public calendar, for validation only | `validation/output/cu_calendar_*.csv` |
 
 Matching quality (CU Boulder): 85.5% of 3,382 eligible visits match a high school with
@@ -120,3 +124,4 @@ in `output/unmatched_schools.csv`; add hand matches to `data/manual/hs_crosswalk
 | `data/manual/` | hand-coded school matches |
 | `output/` | tables and figures, all written by code |
 | `paper/` | paper source |
+| `presentation/` | slides source (`slides.qmd`) and rendered `slides.html` |

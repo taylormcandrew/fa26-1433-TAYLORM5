@@ -18,12 +18,7 @@ It only reads what those scripts saved, so run them first (see the run order bel
                                    Google Docs (Insert > Image > Upload) and paste its title
                                    above and notes below from exhibits.html.
 
-Run from the project folder:
-    ./run.sh
-    python3 code/summary_stats.py
-    python3 validation/compare_cu_map.py
-    python3 code/validate_calendar.py
-    python3 code/exhibits.py
+Run by run.sh after the scripts above (or on its own: python3 code/exhibits.py).
 """
 import base64
 import shutil

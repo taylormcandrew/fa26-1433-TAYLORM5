@@ -8,3 +8,4 @@ beautifulsoup4
 pdfplumber
 python-docx
 pillow
+jupyter
