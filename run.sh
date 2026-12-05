@@ -32,7 +32,9 @@ python validation/compare_cu.py
 python validation/compare_cu_map.py
 python code/validate_calendar.py
 
-# 6. Paper exhibits (tables and figures, numbered as in the paper) and the slides
-python code/results_table.py         # DiD results table (HTML)
-python code/exhibits.py              # all tables and figures -> output/exhibits/
-(cd presentation && quarto render slides.qmd)   # slides read every number from output/
+# 6. Numbers and tables the paper quotes -> output/stats/*.txt, output/tables/table*.tex
+python code/paper_results.py
+
+# 7. Paper and slides: both read every number, table and figure from output/
+(cd paper && quarto render paper.qmd)            # -> paper/paper.pdf
+(cd presentation && quarto render slides.qmd)    # -> presentation/slides.html

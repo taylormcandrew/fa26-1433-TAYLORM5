@@ -251,9 +251,10 @@ def plot_event_study(es, ref_label, path, xlabel):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
         ax.spines[s].set_color(muted)
-    # (title and notes go in the caption: code/exhibits.py)
+    # (title and notes are in the paper's caption: paper/paper.qmd)
     fig.tight_layout()
     fig.savefig(path)
+    fig.savefig(path.with_name(path.stem.replace("_", "-") + ".pdf"))   # PDF for the paper
     plt.close(fig)
 
 

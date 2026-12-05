@@ -152,6 +152,7 @@ for ax, g in zip(axes, ["Treatment", "Control"]):
 axes[0].set_ylabel("Share of matched visits", fontsize=8)
 fig.tight_layout()
 fig.savefig(config.FIGURES / "hist_urm_visits.png")
+fig.savefig(config.FIGURES / "hist-urm-visits.pdf")      # for the paper
 plt.close(fig)
 
 # Figure B: one value per university, its pre-SFFA mean URM share (the outcome's baseline)
@@ -166,6 +167,7 @@ ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))   # whol
 ax.legend(frameon=False, fontsize=7)
 fig.tight_layout()
 fig.savefig(config.FIGURES / "hist_urm_baseline.png")
+fig.savefig(config.FIGURES / "hist-urm-baseline.pdf")    # for the paper
 plt.close(fig)
 
 # Figure C: how much each university contributes. Two bars per university: matched visits
@@ -194,6 +196,7 @@ ax.legend(handles=[matplotlib.patches.Patch(color=shades[g][post], label=f"{g}, 
           frameon=False, fontsize=7, ncol=2, loc="lower left", bbox_to_anchor=(0, 1.0))
 fig.tight_layout()
 fig.savefig(config.FIGURES / "visits_by_university.png")
+fig.savefig(config.FIGURES / "visits-by-university.pdf")  # for the paper
 plt.close(fig)
 
 print("Table 1. Sample by university\n" + t1.to_string(index=False))

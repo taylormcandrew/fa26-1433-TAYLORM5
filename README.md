@@ -23,7 +23,8 @@ Three steps also need programs outside Python:
 
 | Program | Needed by | Install (Mac) |
 |---|---|---|
-| Quarto | building the slides (`presentation/slides.qmd`) | https://quarto.org/docs/get-started/ |
+| Quarto (tested with 1.11.9) | building the paper and slides | https://quarto.org/docs/get-started/ |
+| TinyTeX (or another TeX distribution) | turning the paper into a PDF | `quarto install tinytex` |
 | tesseract + poppler | `code/prep_unk.py` (reads a scanned PDF by OCR) | `brew install tesseract poppler` |
 | textutil (built into macOS) or LibreOffice | `code/prep_montana_state.py` (old `.doc` files) | LibreOffice only if not on a Mac |
 
@@ -42,7 +43,8 @@ From the project folder:
 bash run.sh
 ```
 
-`run.sh` rebuilds everything in order and stops at the first error. It does not download web
+`run.sh` rebuilds everything in order and stops at the first error. The paper is written to
+`paper/paper.pdf` and the slides to `presentation/slides.html`. It does not download web
 pages (see "Data collection" below); the only download is the Census ACS table, fetched on the
 first run and then reused.
 
@@ -59,7 +61,8 @@ first run and then reused.
 | Difference-in-differences, robustness, event studies | `code/estimate.py` | `output/tables/did_results.*`, `event_study_*.csv`, `leave_one_out.csv`, `descriptives.csv`, `trends_by_university.csv`, `prepost_by_university.csv`; `output/figures/trends.png`, `event_study_*.png` |
 | Summary tables and histograms for the data section | `code/summary_stats.py` | `output/tables/table1_sample.csv`, `table2_by_group.csv`, `summary_tables.html`; `output/figures/hist_urm_*.png` |
 | Validation: public calendars vs records requests (CU Boulder, Montana State) | `validation/compare_cu.py`, `compare_cu_map.py`, `code/validate_calendar.py` | `validation/output/`, `output/tables/calendar_validation_montana_state.csv` |
-| Paper tables and figures, numbered as in the paper | `code/results_table.py`, `code/exhibits.py` | `output/tables/results_table.html`, `output/exhibits/` |
+| Every number and table the paper quotes | `code/paper_results.py` | `output/stats/*.txt`, `output/tables/table*.tex` |
+| Paper (reads `\stat{}`, `\tbl{}`, `\fig{}` from `output/`) | `paper/paper.qmd`, `paper/references.bib` (Quarto) | `paper/paper.pdf` |
 | Slides (every number read from `output/`) | `presentation/slides.qmd` (Quarto) | `presentation/slides.html` |
 
 Every analysis choice (sample cycles, URM threshold, which events count, the treatment rules and
@@ -121,5 +124,5 @@ in `output/unmatched_schools.csv`; add hand matches to `data/manual/hs_crosswalk
 | `data/derived/` | everything the code builds from raw data; safe to delete and rebuild |
 | `data/manual/` | hand-coded school matches |
 | `output/` | tables and figures, all written by code |
-| `paper/` | paper source |
+| `paper/` | paper source (`paper.qmd`), bibliography (`references.bib`) and built `paper.pdf` |
 | `presentation/` | slides source (`slides.qmd`) and rendered `slides.html` |
