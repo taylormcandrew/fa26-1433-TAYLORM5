@@ -250,15 +250,14 @@ def plot_event_study(es, ref_label, path, xlabel):
                 fmt="o", ms=5, color=mark, ecolor=mark, elinewidth=1.5, capsize=0)
     ax.set_xticks(x, es["label"], fontsize=8, color=ink)
     ax.set_xlabel(xlabel, fontsize=9, color=ink)
-    ax.set_ylabel("Exposed - control, URM share of visited\nschools relative to pre-SFFA mean", fontsize=9, color=ink)
+    ax.set_ylabel("Treatment minus control, URM share of\nvisited schools relative to pre-SFFA mean", fontsize=9, color=ink)
     ax.tick_params(colors=muted, labelsize=8)
     ax.grid(axis="y", color="#d0d7de", lw=0.5)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     for s in ("left", "bottom"):
         ax.spines[s].set_color(muted)
-    ax.set_title(f"Reference period: {ref_label}. Bars are 95% CIs clustered by {config.CLUSTER.replace('univ_id', 'university')}.",
-                 fontsize=8, color=muted, loc="left")
+    # (title and notes go in the caption: code/exhibits.py)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)

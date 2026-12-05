@@ -1,0 +1,44 @@
+/*-- scss:defaults --*/
+// MIT 14.33 slide style: white page, serif type, MIT-red titles with a red bar on the left,
+// dark slate body text, "MIT Economics" in the bottom-right corner.
+$mit-red: #8f1f2b;
+$slate: #2e3a4b;
+$body-bg: #ffffff;
+$body-color: $slate;
+$link-color: $mit-red;
+$font-family-sans-serif: Georgia, "Times New Roman", serif;
+$presentation-heading-font: Georgia, "Times New Roman", serif;
+$presentation-heading-color: $mit-red;
+$presentation-font-size-root: 30px;          // base text size
+$presentation-h2-font-size: 1.55em;
+
+/*-- scss:rules --*/
+// Slide titles: red, normal weight, with the red bar on the left
+.reveal h2 {
+  font-weight: 400;
+  border-left: 7px solid $mit-red;
+  padding-left: 0.6em;
+  margin-bottom: 0.7em;
+  line-height: 1.25;
+}
+// Bold subheadings inside a slide ("Conclusions", "Limitations", ...)
+.reveal strong { color: $slate; }
+.reveal .slide ul { margin-top: 0.2em; }
+.reveal .slide li { margin-bottom: 0.25em; }
+// Tables: compact and centered
+.reveal table { font-size: 0.9em; margin: 0 auto; }
+.reveal table th { border-bottom: 2px solid $slate; }
+// Footer: "MIT Economics" in the bottom-right corner, "MIT" in red
+.reveal .footer {
+  left: auto !important; right: 1.5em !important; bottom: 0.5em !important;
+  width: auto !important; text-align: right !important;
+  font-size: 0.7em !important; font-weight: 700; color: $slate;
+}
+.reveal .footer .mit { color: $mit-red; }
+.reveal .slide-number { left: 1em; right: auto; bottom: 0.6em; color: #8a94a3; background: none; font-size: 0.6em; }
+// Title slide: red title with the bar
+.reveal .title {
+  color: $mit-red; font-weight: 400; font-size: 1.9em;
+  border-left: 7px solid $mit-red; padding-left: 0.5em; text-align: left;
+}
+.reveal .subtitle, .reveal .quarto-title-author-name, .reveal .date { text-align: left; color: $slate; }

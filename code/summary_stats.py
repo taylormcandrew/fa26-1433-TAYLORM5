@@ -14,10 +14,14 @@ and to output/figures/:
                              SFFA, one panel per group (each bar = share of that period's visits)
   hist_urm_baseline.png      Figure: each university's pre-SFFA mean URM share, by group (why
                              the main outcome measures each university against its own baseline)
+  visits_by_university.png   Figure: each university's matched visits before and after SFFA,
+                             sorted, colored by group (* = public calendar, not records request)
 
 Run from the project folder after ./run.sh:   python3 code/summary_stats.py
 """
 import matplotlib
+import matplotlib.patches
+import matplotlib.ticker
 import numpy as np
 import pandas as pd
 
@@ -120,7 +124,8 @@ html = (f"<html><head><meta charset='utf-8'><style>{style}</style></head><body>"
 (config.TABLES / "summary_tables.html").write_text(html, encoding="utf-8")
 
 # ---- Figures: histograms of URM share -----------------------------------------------------
-COLORS = {False: "#9aa0a6", True: "#c0392b"}                  # before = grey, after = red
+COLORS = {False: "#9aa0a6", True: "#1f2328"}                  # before = grey, after = dark
+TREAT_C, CONTROL_C = "#2a78d6", "#eb6834"                      # same pair as estimate.py's figures
 BINS = np.linspace(0, 1, 21)                                   # 5-point-wide URM-share bins
 
 
@@ -153,8 +158,8 @@ plt.close(fig)
 base = m.groupby(["univ_id", "group"])["pre_mean"].first().reset_index()
 fig, ax = plt.subplots(figsize=(5, 3), dpi=200)
 ax.hist([base.loc[base["group"] == g, "pre_mean"] for g in ["Treatment", "Control"]],
-        bins=np.linspace(0, 0.8, 17), color=["#2c6fbb", "#e69f00"], label=["Treatment", "Control"])
-style(ax, "Pre-SFFA baseline by university")
+        bins=np.linspace(0, 0.8, 17), color=[TREAT_C, CONTROL_C], label=["Treatment", "Control"])
+style(ax, "")
 ax.set_xlabel("University's mean URM share of visited schools before SFFA", fontsize=8)
 ax.set_ylabel("Universities", fontsize=8)
 ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))   # whole universities
@@ -163,8 +168,36 @@ fig.tight_layout()
 fig.savefig(config.FIGURES / "hist_urm_baseline.png")
 plt.close(fig)
 
+# Figure C: how much each university contributes. Two bars per university: matched visits
+# before SFFA (light) and after (dark), sorted by total. Log scale, because contributions
+# range from a few dozen visits to several thousand (bars side by side, not stacked, since
+# stacked segments would be misleading on a log scale).
+n = m.groupby(["univ_id", "post"]).size().unstack(fill_value=0).join(v.groupby("univ_id").agg(
+    name=("name", "first"), group=("group", "first"), records=("complete_records", "first")))
+n = n.assign(total=n[False] + n[True]).sort_values("total")
+labels = [f"{r.name}{'' if r.records == 1 else ' *'}" for r in n.itertuples()]
+shades = {"Treatment": ("#a9c9ef", TREAT_C), "Control": ("#f6c3a3", CONTROL_C)}   # (before, after)
+y = np.arange(len(n))
+fig, ax = plt.subplots(figsize=(7, 8), dpi=200)
+for post, offset in [(False, 0.2), (True, -0.2)]:
+    ax.barh(y + offset, n[post], height=0.4, color=[shades[g][post] for g in n["group"]])
+ax.set_yticks(y, labels, fontsize=7)
+ax.set_xscale("log")
+ax.set_xlim(left=10)                                   # fixed floor, so bar lengths compare fairly
+ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{x:,.0f}"))  # 1,000 not 10^3
+ax.set_xlabel("Matched high school visits (log scale)", fontsize=8)
+ax.tick_params(axis="x", labelsize=7)
+for side in ("top", "right"):
+    ax.spines[side].set_visible(False)
+ax.legend(handles=[matplotlib.patches.Patch(color=shades[g][post], label=f"{g}, {when}")
+                   for g in shades for post, when in [(False, "before SFFA"), (True, "after SFFA")]],
+          frameon=False, fontsize=7, ncol=2, loc="lower left", bbox_to_anchor=(0, 1.0))
+fig.tight_layout()
+fig.savefig(config.FIGURES / "visits_by_university.png")
+plt.close(fig)
+
 print("Table 1. Sample by university\n" + t1.to_string(index=False))
 print("\nTable 2. URM composition of visited high schools, before and after SFFA\n" + t2.to_string(index=False))
 print(f"\n{summary}\nRaw difference in differences (main outcome): {dd:+.3f}")
 print("\nSaved output/tables/table1_sample.csv, table2_by_group.csv and summary_tables.html")
-print("Saved output/figures/hist_urm_visits.png and hist_urm_baseline.png")
+print("Saved output/figures/hist_urm_visits.png, hist_urm_baseline.png and visits_by_university.png")

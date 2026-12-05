@@ -1,0 +1,229 @@
+---
+title: "University Recruiting After the *SFFA* Decision"
+subtitle: "MIT 14.33 · Research and Communication in Economics"
+author: "Taylor McAndrew"
+date: "December 2026"
+format:
+  revealjs:
+    theme: [simple, mit.scss]
+    footer: '<span class="mit">MIT</span> Economics'
+    slide-number: true
+    menu: false
+    margin: 0.08
+    embed-resources: true
+    width: 1280
+    height: 720
+execute:
+  echo: false
+  warning: false
+jupyter: python3
+---
+
+```{python}
+# Every number, table and figure is read from the saved results in output/ and
+# validation/output/, so rerunning the analysis and `quarto render` updates the whole talk.
+import sys
+from pathlib import Path
+
+import pandas as pd
+from IPython.display import HTML
+
+sys.path.insert(0, str(Path("../code").resolve()))
+import config
+
+T = config.TABLES
+lab = lambda c: f"{c}–{str(c + 1)[-2:]}"                  # 2021 -> "2021–22"
+f3 = lambda x: f"{x:+.3f}"                                 # signed, 3 decimals
+pct = lambda x: f"{abs(x) * 100:.1f}%"
+
+# Regression results (estimate.py)
+did = pd.read_csv(T / "did_results.csv")
+spec = lambda s: did[did["spec"].str.startswith(s)].iloc[0]
+main, rec = spec("(1)"), spec("(7)")
+ci_lo, ci_hi = main["coef"] - 1.96 * main["se"], main["coef"] + 1.96 * main["se"]
+n_neg, n_specs = int((did["coef"] < 0).sum()), len(did)
+n_sig = int((did["p_wild"] < 0.10).sum())
+es = pd.read_csv(T / "event_study_cycle.csv")
+pre = es[es["period"] < config.EVENT_STUDY_REF_CYCLE].iloc[0]
+loo = pd.read_csv(T / "leave_one_out.csv")
+
+# Sample (summary_stats.py)
+t1 = pd.read_csv(T / "table1_sample.csv")
+n_univ, n_treat = len(t1), int((t1["Group"] == "Treatment").sum())
+n_records = int((t1["Source"] == "Records request").sum())
+n_visits, n_matched = int(t1["School visits"].sum()), int(t1["Matched"].sum())
+control_states = ", ".join(sorted(t1.loc[t1["Group"] == "Control", "State"].unique()))
+t2 = pd.read_csv(T / "table2_by_group.csv", dtype=str).fillna("")
+t2 = t2.rename(columns={t2.columns[0]: ""})
+row = lambda label, g: t2[t2[""].str.contains(label)].iloc[g]   # g: 0 treatment, 1 control
+urm_t, urm_c = row("Mean URM share", 0), row("Mean URM share", 1)
+
+# Calendar validation (validate_calendar.py)
+mt = pd.read_csv(T / "calendar_validation_montana_state.csv")
+mt_cycles = mt[mt["cycle"] != "All"]
+
+
+def show(df):
+    """A table as HTML, without the index."""
+    return HTML(df.to_html(index=False, border=0, na_rep=""))
+
+
+def results(rows):
+    """Selected rows of the regression table."""
+    d = did[did["spec"].str.match("|".join(rf"\({r}\)" for r in rows))]
+    return show(pd.DataFrame({"Specification": d["spec"], "β": d["coef"].map(f3),
+                              "SE": d["se"].map("({:.3f})".format),
+                              "Wild bootstrap p": d["p_wild"].map("{:.3f}".format),
+                              "Universities": d["n_univ"]}))
+```
+
+## The *SFFA* Decision
+
+- **June 29, 2023:** the Supreme Court bans race-conscious admissions (*SFFA v. Harvard*, *SFFA v. UNC*)
+- Roberts: "what cannot be done directly cannot be done indirectly"
+- Sotomayor (dissent): leaves intact "recruitment efforts that seek to enroll diverse classes"
+- **Aug 2023 guidance (ED and DOJ):** universities may direct recruitment toward schools serving students of color
+- *SFFA* restricts **admissions**, not **recruitment**
+
+## Why It Matters: Diversity After *SFFA* {.smaller}
+
+**Effect on racial composition**
+
+- *SFFA* reduced the racial diversity of incoming classes (Bloem et al. 2026; Snider 2026)
+- Black first-year enrollment fell 18% at the 85 most selective colleges (Kolodner and Villeneuve 2026)
+
+**Benefits of racially diverse classes**
+
+- California's ban lowered URM students' degree attainment and wages (Bleemer 2022)
+- Exposure to diverse peers changes behavior toward minorities (Carrell, Hoekstra, and West 2019)
+
+→ Recruitment is a legal tool to rebuild a diverse applicant pool. **Do universities use it?**
+
+## Some Universities Were Already Banned
+
+- Before 2023, universities in **9 states** could not use race: WA, NE, CA, OK, ID, MI, NH, AZ, FL (Bloem et al. 2026)
+- Others had ended it on their own: University System of Georgia, Texas A&M
+- **Treatment (`{python} n_treat`):** considered race before *SFFA*: newly constrained
+- **Control (`{python} n_univ - n_treat`):** already under a state or institutional ban: unaffected
+- Control universities in sample: `{python} control_states`
+
+## Data: A New Panel of Recruiting Visits
+
+- **`{python} n_univ` public universities**, cycles `{python} lab(config.FIRST_CYCLE)` to `{python} lab(config.LAST_CYCLE)` (August–July)
+- **`{python} n_records` FOIA records requests:** internal logs of every visit
+- **`{python} n_univ - n_records` web-scraped calendars:** archived admissions event pages (Wayback Machine)
+- `{python} f"{n_visits:,}"` high school visits; `{python} f"{n_matched:,}"` (`{python} f"{n_matched / n_visits:.1%}"`) matched to **NCES** school demographics
+- URM share = share of a school's students who are Black, Hispanic, American Indian/Alaska Native, or Native Hawaiian/Pacific Islander
+
+## Difference in Differences
+
+$$Y_{it} = \alpha_i + \lambda_t + \color{#2a78d6}{\boldsymbol{\beta}}\,(\text{Post}_t \times \text{Exposed}_i) + \varepsilon_{it}$$
+
+- $Y_{it}$: mean URM share of schools university $i$ visits in cycle $t$, **÷ its own pre-*SFFA* mean**
+- $\alpha_i$, $\lambda_t$: university and recruitment-cycle fixed effects
+- $\text{Post}_t$: cycles from `{python} lab(config.FIRST_POST_CYCLE)`; $\text{Exposed}_i$: considered race before *SFFA*
+- $\color{#2a78d6}{\boldsymbol{\beta}}$: relative change in URM share of visited schools at exposed universities
+- Weighted by matched visits; SEs clustered by university; wild cluster bootstrap p-values
+
+## Identifying Assumptions
+
+| Assumption | Why plausible | Evidence |
+|---|---|---|
+| **Parallel trends** | National shock; exposure set years earlier by bans | Pre-trend `{python} lab(int(pre['period']))`: `{python} f3(pre['coef'])` (n.s.) |
+| **No anticipation** | Visits planned months ahead | Pre-trend near zero; dropping `{python} lab(config.FIRST_POST_CYCLE)`: `{python} f3(spec('(4)')['coef'])` |
+| **SUTVA** | Weakest: universities compete for students | Could bias either way |
+| **No differential measurement error** | Same record systems throughout | Montana State calendar recall `{python} f"{mt_cycles['recall'].iloc[0]:.0%}"` → `{python} f"{mt_cycles['recall'].iloc[-1]:.0%}"`; complete records only: `{python} f3(rec['coef'])` |
+
+: {tbl-colwidths="[24,38,38]"}
+
+## Result: No Shift Toward High-URM Schools {.smaller}
+
+```{python}
+results([1])
+```
+
+- Exposed universities' URM share of visited schools fell **`{python} pct(main['coef'])`** relative to control, **not significant** (p = `{python} f"{main['p_wild']:.3f}"`)
+- 95% CI [`{python} f3(ci_lo)`, `{python} f3(ci_hi)`]: **rules out a relative increase above `{python} f"{ci_hi * 100:.1f}%"`**
+- Negative in `{python} n_neg` of `{python} n_specs` specifications; significant at 10% in `{python} n_sig`
+- Raw: exposed `{python} urm_t['Before SFFA']` → `{python} urm_t['After SFFA']`; control `{python} urm_c['Before SFFA']` → `{python} urm_c['After SFFA']`
+
+## Conclusions, Limitations, Extensions {.smaller}
+
+**Conclusions**
+
+- Universities did not use recruitment to offset the loss of race-conscious admissions, despite federal guidance
+- Weak evidence of a pull-back from high-URM schools
+
+**Limitations**
+
+- Only `{python} config.LAST_CYCLE - config.FIRST_POST_CYCLE + 1` post-*SFFA* cycles (`{python} lab(config.FIRST_POST_CYCLE)` to `{python} lab(config.LAST_CYCLE)`); recruiting may be slow to change
+- `{python} n_univ - n_records` universities from partial calendars; mostly less selective public universities
+
+**Extensions**
+
+- Selective vs. less selective universities
+- Institutional commitment to diversity
+- Effects on enrolled class composition
+
+# Appendix {.unnumbered}
+
+## A1. Event Study: No Differential Pre-Trend
+
+![](../output/figures/event_study_cycle.png){height=430}
+
+Reference cycle `{python} lab(config.EVENT_STUDY_REF_CYCLE)`; 95% CIs clustered by university.
+
+## A2. Robustness {.smaller .scrollable}
+
+```{python}
+results(range(1, 12))
+```
+
+Dropping one university at a time: `{python} f3(loo['coef'].min())` to `{python} f3(loo['coef'].max())`.
+
+## A3. Treatment vs. Control, Before and After {.smaller}
+
+```{python}
+show(t2)
+```
+
+## A4. Matched Visits by University
+
+![](../output/figures/visits_by_university.png){height=450}
+
+## A5. Universities Differ in Their Baseline
+
+![](../output/figures/hist_urm_baseline.png){height=430}
+
+## A6. URM Share of Visited Schools, Before vs. After
+
+![](../output/figures/hist_urm_visits.png){height=420}
+
+## A7. Sample by University {.smaller .scrollable}
+
+```{python}
+show(t1)
+```
+
+## A8. Calendar Validation {.smaller}
+
+```{python}
+show(pd.read_csv(config.ROOT / "validation" / "output" / "table4_calendar_validation.csv",
+                 dtype=str).fillna(""))
+```
+
+## A9. Leave One University Out {.smaller .scrollable}
+
+```{python}
+show(loo.assign(coef=loo["coef"].map(f3), se=loo["se"].map("{:.3f}".format),
+                p_wild=loo["p_wild"].map("{:.3f}".format)))
+```
+
+## References {.smaller}
+
+- Bleemer, Z. (2022). "Affirmative Action, Mismatch, and Economic Mobility after California's Proposition 209." *QJE* 137(1).
+- Bloem et al. (2026); Snider (2026); Salazar, Jaquette, and Han (2021): see paper.
+- Carrell, S., M. Hoekstra, and J. West (2019). "The Impact of College Diversity on Behavior toward Minorities." *AEJ: Policy* 11(4).
+- Kolodner, M., and M. Villeneuve (2026). "After Affirmative Action, Takeaways and Puzzles from College Admissions Data." *Hechinger Report*.
+- *Students for Fair Admissions v. Harvard*, 600 U.S. 181 (2023).
+- U.S. Department of Education and Department of Justice (2023). *Questions and Answers Regarding SFFA*.
