@@ -17,7 +17,7 @@ events count (confirmed school visits) is decided in code/config.py, like for ev
 The original PDF is never changed. Put it in data/raw/visits/ as cincinnati.pdf and run
 from the project folder:
     python3 code/prep_cincinnati.py
-It writes data/raw/visits/cincinnati.csv (read by ./run.sh through config.py).
+It writes data/derived/visits/cincinnati.csv (read by standardize.py through config.py).
 Needs: pip install pdfplumber
 """
 import re
@@ -28,7 +28,8 @@ import pdfplumber
 import config
 
 PDF = config.VISITS_DIR / "cincinnati.pdf"
-OUT = config.VISITS_DIR / "cincinnati.csv"
+OUT = config.PREPPED_VISITS / "cincinnati.csv"   # generated: kept out of data/raw
+OUT.parent.mkdir(parents=True, exist_ok=True)
 # Left edge (in points) of each column on the page, from the header row of the PDF
 COLUMNS = [("date", 0), ("location", 100), ("city", 300), ("state", 398), ("type", 454),
            ("status", 566)]

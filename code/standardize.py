@@ -12,7 +12,7 @@ Visit" is still treated as a school visit, and a "High School Visit" row titled
 "Cheyenne Mountain Admitted Student 1:1s" is not.
 
 Outputs
-  data/intermediate/visits_standardized.csv
+  data/derived/visits_standardized.csv
   output/event_categories.csv   every distinct title with its category, to audit by eye
 """
 
@@ -96,7 +96,8 @@ def school_from_title(title):
 
 
 def standardize_one(univ_id, spec):
-    path = config.VISITS_DIR / spec["file"]
+    folder = config.PREPPED_VISITS if spec.get("prepped") else config.VISITS_DIR
+    path = folder / spec["file"]
     if not path.exists():
         print(f"  skip {univ_id}: {path.relative_to(config.ROOT)} not found")
         return None

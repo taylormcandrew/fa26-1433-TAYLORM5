@@ -31,7 +31,7 @@ The original files are never changed. Put them, as received, in
     data/raw/visits/montana_state/          (subfolders are fine)
 and run from the project folder:
     python3 code/prep_montana_state.py
-It writes data/raw/visits/montana_state.csv (read by ./run.sh through config.py) and lists
+It writes data/derived/visits/montana_state.csv (read by standardize.py through config.py) and lists
 every file it could not read, so nothing is dropped silently. Stops after July 2026 are
 kept here; the regression drops them by cycle.
 
@@ -53,7 +53,8 @@ from bs4 import BeautifulSoup
 import config
 
 RAW = config.VISITS_DIR / "montana_state"           # FOIA files, as received
-OUT = config.VISITS_DIR / "montana_state.csv"
+OUT = config.PREPPED_VISITS / "montana_state.csv"   # generated: kept out of data/raw
+OUT.parent.mkdir(parents=True, exist_ok=True)
 FIRST, LAST = date(2021, 8, 1), date(2027, 7, 31)    # window in which weekday -> year is unique
 MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
                                       "august", "september", "october", "november", "december"], 1)}

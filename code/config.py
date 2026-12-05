@@ -29,6 +29,9 @@ ACS_RAW = RAW / f"acs_zcta_{ACS_YEAR}.csv"     # saved on first download, then r
 MANUAL_CROSSWALK = ROOT / "data" / "manual" / "hs_crosswalk.csv"
 
 INTERMEDIATE = ROOT / "data" / "derived"
+# Tables that code builds from raw files (PDF/Word/OCR conversions in code/prep_*.py and
+# scraped calendars from scraper/export.py). Kept out of data/raw so raw files stay untouched.
+PREPPED_VISITS = INTERMEDIATE / "visits"
 HIGH_SCHOOLS = INTERMEDIATE / "high_schools.csv"
 VISITS_STANDARDIZED = INTERMEDIATE / "visits_standardized.csv"
 ZIP_DEMOGRAPHICS = INTERMEDIATE / "zip_demographics.csv"
@@ -52,6 +55,40 @@ LAST_CYCLE = 2025          # Aug 2025 - Jul 2026; the partial Aug-Sep 2026 data 
 FIRST_POST_CYCLE = 2023    # SFFA decided June 29, 2023 -> 2023-24 is the first post cycle
 EVENT_STUDY_REF_CYCLE = 2022          # omitted (reference) cycle: 2022-23
 EVENT_STUDY_REF_SEMESTER = "2023S"    # omitted semester: spring 2023 (Jan-Jul 2023)
+
+# ---------------------------------------------------------------------------
+# Treatment vs control
+# ---------------------------------------------------------------------------
+# Control (exposed = 0): universities that did NOT use race in admissions before SFFA,
+# so the ruling did not change what they were allowed to do. Exposed (= 1): all others.
+# (a) Public universities in states that banned race-conscious admissions before 2023
+#     (Bloem et al., footnote 19).
+BAN_STATES = {"AZ", "CA", "FL", "ID", "MI", "NE", "NH", "OK", "WA"}
+# (b) Universities that had stopped considering race themselves, with the evidence.
+INSTITUTION_BANS = {
+    "uga": "Johnson v. Board of Regents (11th Cir. 2001) struck down UGA's race-conscious "
+           "policy; UGA's 2022-23 Common Data Set (C7) reports race not considered",
+    "ipeds_139940": "Georgia State: race not considered in admissions before SFFA "
+                    "(Prof. Cohen's data package notes)",
+    "tamu": "Texas A&M announced in December 2003 (President Robert Gates) that it would not "
+            "consider race in admissions after Grutter; race-neutral since",
+    "ttu": "Texas Tech: 2022-23 Common Data Set, item C7, lists racial/ethnic status as "
+           "Not Considered",
+}
+
+
+def load_universities():
+    """data/raw/universities.csv plus `exposed`, computed from the two rules above.
+
+    `exposed` is never stored in the raw file, so the treatment definition lives
+    only here and every script uses the same one.
+    """
+    import pandas as pd                      # imported here so config stays light
+    unis = pd.read_csv(UNIVERSITIES, dtype={"univ_id": str, "state": str})
+    control = unis["state"].isin(BAN_STATES) | unis["univ_id"].isin(INSTITUTION_BANS)
+    unis["exposed"] = (~control).astype(int)
+    return unis
+
 
 # ---------------------------------------------------------------------------
 # Outcome definition
@@ -143,7 +180,9 @@ SEED = 1433
 #   zip           optional, but makes matching much more reliable
 #   nces_id       optional; if present, schools match exactly
 #   event_type    optional; used when the title does not settle the category
-# Optional: "sheet" (Excel sheet name), "header_row" (0 = first row),
+# Optional: "prepped": True if the file is a table made by code/prep_*.py (read from
+# data/derived/visits instead of data/raw/visits),
+# "sheet" (Excel sheet name), "header_row" (0 = first row),
 # "date_format" (e.g. "%m/%d/%Y"; omit to let pandas infer),
 # "keep" ({column: [values]}: keep only rows with these values, e.g. confirmed events),
 # "default_type" (event type for rows whose file gives none).
@@ -168,6 +207,7 @@ VISIT_FILES = {
     # FOIA request. One Word/PDF travel schedule per recruiting trip, converted to one table
     # by code/prep_montana_state.py (rerun it whenever files are added).
     "montana_state": {
+        "prepped": True,                # made by code/prep_*.py, in data/derived/visits
         "file": "montana_state.csv",
         "date": "date",
         "date_format": "%Y-%m-%d",
@@ -202,6 +242,7 @@ VISIT_FILES = {
     # code/prep_cincinnati.py. "type" says what kind of event it was, so it is used as the
     # title that sets the category; the school is in its own column. Only CONFIRMED events.
     "uc_cincinnati": {
+        "prepped": True,                # made by code/prep_*.py, in data/derived/visits
         "file": "cincinnati.csv",
         "date": "date",
         "date_format": "%Y-%m-%d",
@@ -294,6 +335,7 @@ VISIT_FILES = {
     # Visit | In Person") as the event type; an archived title that is only a school's name
     # is a visit. Only events that took place (status CONFIRMED).
     "wwu": {
+        "prepped": True,                # made by code/prep_*.py, in data/derived/visits
         "file": "wwu.csv",
         "date": "date",
         "date_format": "%Y-%m-%d",
@@ -307,7 +349,8 @@ VISIT_FILES = {
         "event_type": "type",
         "default_type": "School Visit",
         "keep": {"status": ["CONFIRMED"]},
-    },    # Public records request (ORR2026-275). TargetX export, one row per event; the school
+    },
+    # Public records request (ORR2026-275). TargetX export, one row per event; the school
     # (with ZIP) comes from the linked school record. Event types that are not high-school
     # recruiting (community-college and transfer visits, counselor events, receptions,
     # virtual events) are dropped. The 3 events named "canceled" are dropped.
@@ -331,6 +374,7 @@ VISIT_FILES = {
     # Public records request (R014862-102826). CRM export with no location column, converted
     # by code/prep_utaustin.py (keeps high-school visits and fairs; school name from title).
     "ut_austin": {
+        "prepped": True,                # made by code/prep_*.py, in data/derived/visits
         "file": "utaustin.csv",
         "date": "date",
         "date_format": "%Y-%m-%d",
@@ -343,7 +387,8 @@ VISIT_FILES = {
         "nces_id": None,
         "event_type": "type",
         "keep": {"status": ["CONFIRMED"]},
-    },    # CORA request no. 911. Same Slate export format as CU Boulder's; only CONFIRMED events.
+    },
+    # CORA request no. 911. Same Slate export format as CU Boulder's; only CONFIRMED events.
     "cu_denver": {
         "file": "cudenver.xlsx",
         "sheet": "Export",
@@ -358,7 +403,8 @@ VISIT_FILES = {
         "nces_id": None,
         "event_type": "Event Type",
         "keep": {"Form Status": ["CONFIRMED"]},
-    },    # Public records request (NextRequest 26-1003): "Events Attended", Aug 2022 - Jul 2026
+    },
+    # Public records request (NextRequest 26-1003): "Events Attended", Aug 2022 - Jul 2026
     # (no 2021-22 records). The school or venue is in "Location"; there is no city column, so
     # schools are matched by name within the state. In-person high-school visits and fairs only.
     "fsu": {
@@ -374,7 +420,8 @@ VISIT_FILES = {
         "nces_id": None,
         "event_type": "Type",
         "keep": {"Type": ["High School Visit", "College Fair"], "Event Format": ["In-person"]},
-    },    # Florida public records request (UNF Office of the General Counsel). Slate export; the
+    },
+    # Florida public records request (UNF Office of the General Counsel). Slate export; the
     # title ("Wakulla High School College Fair with UNF") sets the category, the school is in
     # "Form Location". Only CONFIRMED events. Virtual events have no location, so they do not
     # match a high school and drop out of the outcome.
@@ -393,7 +440,8 @@ VISIT_FILES = {
         "event_type": None,
         "default_type": "School Visit",
         "keep": {"Form Status": ["CONFIRMED"], "Form Type": ["event"]},
-    },    # Idaho public records request (PRR 26-938). Slate export, one row per event; the school
+    },
+    # Idaho public records request (PRR 26-938). Slate export, one row per event; the school
     # is named in the title ("Borah High School Visit"). Only CONFIRMED high-school visits and
     # college fairs (send-offs and other templates dropped).
     "boise_state": {
@@ -411,10 +459,12 @@ VISIT_FILES = {
         "event_type": "Template",
         "keep": {"Status": ["CONFIRMED"],
                  "Template": ["ADM High School Visit", "ADM College Fair"]},
-    },    # Nebraska public records request (NextRequest 26-667). A scanned 17-page report, read by
+    },
+    # Nebraska public records request (NextRequest 26-667). A scanned 17-page report, read by
     # OCR into unk.csv by code/prep_unk.py; the school is named in the title ("Adams Central
     # HSV"). Only events marked Attended. Records start in August 2022.
     "unk": {
+        "prepped": True,                # made by code/prep_*.py, in data/derived/visits
         "file": "unk.csv",
         "date": "date",
         "date_format": "%Y-%m-%d",
@@ -427,7 +477,8 @@ VISIT_FILES = {
         "nces_id": None,
         "event_type": "type",
         "keep": {"status": ["Attended"]},
-    },    # Washington public records request (NextRequest 26-1830), Seattle campus. CRM export, one
+    },
+    # Washington public records request (NextRequest 26-1830), Seattle campus. CRM export, one
     # row per event; the school is the host organization. Events that took place: "Completed",
     # plus "Scheduled" (trip status often left unchanged after the event); declined and
     # cancelled trips are dropped. The event title sets the category, the event code is the type.
@@ -444,7 +495,8 @@ VISIT_FILES = {
         "nces_id": None,
         "event_type": "Event Code",
         "keep": {"Trip Approval": ["Completed", "Scheduled"]},
-    },    # Michigan FOIA request (26-330). Salesforce export, one row per event; the school (with
+    },
+    # Michigan FOIA request (26-330). Salesforce export, one row per event; the school (with
     # city and state) comes from the linked school record. The title sets the category;
     # community-college transfer visits and fairs are dropped.
     "wmu": {
@@ -459,7 +511,8 @@ VISIT_FILES = {
         "nces_id": None,
         "event_type": "Type",
         "keep": {"Type": ["High School Visit", "College Fair/Day"]},   # transfer visits/fairs dropped
-    },    # Connecticut FOIA request (University Communications). Slate export, one row per event;
+    },
+    # Connecticut FOIA request (University Communications). Slate export, one row per event;
     # no type column, so the title sets the category and a title that is only a school's
     # name is a visit. Only CONFIRMED events, dropping those abroad.
     "uconn": {
@@ -480,9 +533,9 @@ VISIT_FILES = {
 }
 
 # Scraped calendars (scraper/export.py) all share one format, so every
-# data/raw/visits/<univ>_scraped.csv file is added here automatically.
-SCRAPED_FORMAT = {"date": "date", "date_format": "%Y-%m-%d", "title": "title",
+# data/derived/visits/<univ>_scraped.csv file is added here automatically.
+SCRAPED_FORMAT = {"prepped": True, "date": "date", "date_format": "%Y-%m-%d", "title": "title",
                   "school_name": None, "city_state": "city_state", "city": None,
                   "state": None, "zip": "zip", "nces_id": None, "event_type": "event_type"}
-for _f in sorted(VISITS_DIR.glob("*_scraped.csv")):
+for _f in sorted(PREPPED_VISITS.glob("*_scraped.csv")):
     VISIT_FILES[_f.stem.removesuffix("_scraped")] = dict(SCRAPED_FORMAT, file=_f.name)

@@ -22,7 +22,7 @@ Definitions
               given, otherwise the mailing ZIP/city (PZIP, PCITY). Private-school IDs
               are written as "PSS_<PPIN>" so they never collide with public NCES IDs.
 
-Output: data/intermediate/high_schools.csv
+Output: data/derived/high_schools.csv
         nces_id, school_name, city, state, zip, urm_share, enrollment, source, data_year
 """
 

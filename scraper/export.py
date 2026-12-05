@@ -10,20 +10,27 @@ same title) kept once.
 Then:
   * Only universities with events both before SFFA (2021-22 or 2022-23 cycle) and after it
     (2023-24 to 2025-26) are exported: the others can't help a before/after comparison.
-  * One file per university is written to data/raw/visits/<univ>_scraped.csv (code/config.py
-    picks these up automatically); old files of universities that no longer qualify are deleted.
-  * data/raw/universities.csv gets any new university, and `exposed` is set for every
-    university from one rule (the control group definition below).
+  * One file per university is written to data/derived/visits/<univ>_scraped.csv
+    (code/config.py picks these up automatically); old files of universities that no
+    longer qualify are deleted. Nothing in data/raw is changed.
+  * Every exported university must already have a row in data/raw/universities.csv
+    (a hand-built input). If one is missing, the script stops and prints the row to add.
+    Treatment vs control is decided in code/config.py, not here.
+
+Runs offline from saved files (no downloads), so run.sh calls it on every run.
 """
 import re
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 SCRAPER = Path(__file__).resolve().parent
+sys.path.insert(0, str(SCRAPER.parent / "code"))         # share the regression's settings
+import config                                            # noqa: E402
+
 RAW = SCRAPER.parent / "data" / "raw"
-VISITS = RAW / "visits"                                  # where the regression looks for files
-UNIVERSITIES = RAW / "universities.csv"
+VISITS = config.PREPPED_VISITS                           # where the regression looks for files
 PACKAGE = RAW / "college-recruitment-data"               # Professor Cohen's data package
 INCLUDE_ONLINE = False   # virtual visits don't send a recruiter to the school: left out
 # Our calendars give no event type. A title that is a school's name ("Centennial High
@@ -31,21 +38,7 @@ INCLUDE_ONLINE = False   # virtual visits don't send a recruiter to the school: 
 SCHOOL = re.compile(r"high school|\bhs\b|\bhigh\b|academy|school|prep\b|preparatory|"
                     r"collegiate|secondary", re.I)
 
-# ---- Control group: universities that did NOT use race in admissions before SFFA ----------
-# (a) Public universities in states that banned race-conscious admissions before 2023
-#     (Bloem et al., footnote 19).
-BAN_STATES = {"AZ", "CA", "FL", "ID", "MI", "NE", "NH", "OK", "WA"}
-# (b) Universities that had ended race-conscious admissions themselves, with the evidence.
-INSTITUTION_BANS = {
-    "uga": "Johnson v. Board of Regents (11th Cir. 2001) struck down UGA's race-conscious "
-           "policy; UGA's 2022-23 Common Data Set (C7) reports race not considered",
-    "ipeds_139940": "Georgia State: race not considered before SFFA per Prof. Cohen's source "
-                    "-- TO VERIFY in its 2022-23 Common Data Set, item C7",
-    "tamu": "Texas A&M announced in December 2003 (President Robert Gates) that it would not "
-            "consider race in admissions after Grutter; race-neutral since",
-    "ttu": "Texas Tech: 2022-23 Common Data Set, item C7, lists racial/ethnic status as "
-           "Not Considered",
-}
+# The control-group rules (BAN_STATES, INSTITUTION_BANS) live in code/config.py.
 # Package colleges whose collected pages cover different territories in different years, so
 # their before/after counts aren't comparable (see SAMPLE_NOTES.md in the package).
 EXCLUDE = {"ipeds_180461": "Montana State: regional itineraries differ across years",
@@ -147,11 +140,6 @@ def names():
     return out
 
 
-def exposed(univ, state):
-    """0 = control (no race-conscious admissions before SFFA), 1 = exposed to SFFA."""
-    return "0" if state in BAN_STATES or univ in INSTITUTION_BANS else "1"
-
-
 if __name__ == "__main__":
     events = pd.concat([scraped_events(), extra_events(), package_events()], ignore_index=True)
     events = events[~events["univ_id"].isin(EXCLUDE)]
@@ -173,26 +161,19 @@ if __name__ == "__main__":
     for univ in skipped:                     # remove files left over from earlier runs
         (VISITS / f"{univ}_scraped.csv").unlink(missing_ok=True)
 
+    # Every exported university needs a row in the hand-built universities file.
     lookup = names()
+    unis = config.load_universities().set_index("univ_id")
+    missing = sorted(keep - set(unis.index))
+    if missing:
+        rows = "\n".join(f"{u},{lookup.get(u, ('', ''))[0]},{lookup.get(u, ('', ''))[1]},,,0"
+                         for u in missing)
+        sys.exit("These scraped universities have no row in data/raw/universities.csv. Add these "
+                 "lines (univ_id,name,state,admit_rate_2021,rep_share_2020,complete_records), "
+                 f"check them, and rerun:\n{rows}")
+
     for univ, ev in events[events["univ_id"].isin(keep)].sort_values("date").groupby("univ_id"):
         ev.drop(columns=["univ_id", "source"]).to_csv(VISITS / f"{univ}_scraped.csv", index=False)
-        state = lookup.get(univ, ("", ""))[1]
-        group = "control" if exposed(univ, state) == "0" else "exposed"
+        group = "exposed" if unis.at[univ, "exposed"] == 1 else "control"
         print(f"Wrote {univ}_scraped.csv: {len(ev)} events ({group}; "
               f"{' + '.join(sorted(ev['source'].unique()))})")
-
-    # universities.csv: add new universities, then set `exposed` for all from one rule.
-    unis = pd.read_csv(UNIVERSITIES, dtype=str)
-    new = sorted(keep - set(unis["univ_id"]))
-    rows = pd.DataFrame({"univ_id": new,
-                         "name": [lookup.get(u, ("", ""))[0] for u in new],
-                         "state": [lookup.get(u, ("", ""))[1] for u in new],
-                         "complete_records": "0"})   # a calendar shows only what was advertised
-    unis = pd.concat([unis, rows], ignore_index=True)
-    unis["exposed"] = [exposed(u, s) for u, s in zip(unis["univ_id"], unis["state"])]
-    unis.to_csv(UNIVERSITIES, index=False)
-    if new:
-        print("Added to universities.csv:", ", ".join(new))
-    for univ, why in INSTITUTION_BANS.items():
-        if univ in set(unis["univ_id"]):
-            print(f"Control by institution-level ban: {univ} -- {why}")

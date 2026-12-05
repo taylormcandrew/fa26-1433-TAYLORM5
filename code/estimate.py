@@ -170,8 +170,22 @@ def run_specs(full, rng):
         ("(11) Clustered by state", p, {**base, "cluster": "state"}),
     ]
 
+    # Columns that need a university-level variable. If any university in the sample lacks it,
+    # the column is skipped with a message: otherwise a blank admit rate would put every
+    # university in one tier (silently repeating column 1), and a blank vote share would
+    # silently drop those universities.
+    needs = {"(5) Selectivity tier x cycle FE": "admit_rate_2021",
+             "(6) + Post x GOP vote share 2020": "rep_share_2020"}
+    unis_in_sample = p.drop_duplicates("univ_id")
+
     rows = []
     for name, data, kw in specs:
+        if name in needs:
+            blank = unis_in_sample.loc[unis_in_sample[needs[name]].isna(), "univ_id"]
+            if len(blank):
+                print(f"  {name}: skipped ({needs[name]} is blank for {len(blank)} of "
+                      f"{len(unis_in_sample)} universities in data/raw/universities.csv)")
+                continue
         if data.empty or data[kw["y"]].isna().all():
             print(f"  {name}: skipped (no data for {kw['y']})")
             continue

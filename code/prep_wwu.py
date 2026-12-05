@@ -15,7 +15,7 @@ Both are needed to cover the years before SFFA. This script stacks them in one f
     school named in the title (as for every other file without a school column).
 
 The original file is never changed. Put it in data/raw/visits/ as wwu.xlsx and run from the
-project folder:   python3 code/prep_wwu.py   -> data/raw/visits/wwu.csv
+project folder:   python3 code/prep_wwu.py   -> data/derived/visits/wwu.csv
 """
 import re
 
@@ -25,7 +25,8 @@ import config
 from standardize import school_from_title
 
 RAW = config.VISITS_DIR / "wwu.xlsx"
-OUT = config.VISITS_DIR / "wwu.csv"
+OUT = config.PREPPED_VISITS / "wwu.csv"   # generated: kept out of data/raw
+OUT.parent.mkdir(parents=True, exist_ok=True)
 NOT_HELD = re.compile(r"not attend|not going|cancel|missed|declin", re.I)
 
 crm = pd.read_excel(RAW, sheet_name="Events_CRM", dtype=str)

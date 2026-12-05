@@ -14,7 +14,7 @@ The raw download is saved to data/raw/acs_zcta_<year>.csv and reused on later
 runs, so the analysis does not depend on the API after the first run.
 An API key is optional for one request; if you have one, set CENSUS_API_KEY.
 
-Output: data/intermediate/zip_demographics.csv
+Output: data/derived/zip_demographics.csv
         columns zip, pop_all, urm_share_all, pop_15_19, urm_share_15_19
 """
 

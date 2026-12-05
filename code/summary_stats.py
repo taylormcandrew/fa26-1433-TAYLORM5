@@ -31,7 +31,7 @@ matplotlib.use("Agg")                      # draw to files, no window
 import matplotlib.pyplot as plt  # noqa: E402
 
 v = pd.read_csv(config.VISITS_CLEAN, low_memory=False)           # one row per event
-unis = pd.read_csv(config.UNIVERSITIES, dtype={"exposed": int})
+unis = config.load_universities()       # `exposed` from the rules in config.py
 v = v[v["cycle"].between(config.FIRST_CYCLE, config.LAST_CYCLE)]  # same cycles as the regression
 # (the visit file's own `state` column is the high school's state, so rename the university's)
 v = v.merge(unis[["univ_id", "name", "state", "exposed", "complete_records"]]

@@ -14,7 +14,7 @@ So the text has to be read with OCR (tesseract). For each page this script:
      words in one row; rows without a date (e.g. the header) are dropped.
 
 The original PDF is never changed. Put it in data/raw/visits/ as unk.pdf and run from the
-project folder:   python3 code/prep_unk.py   -> data/raw/visits/unk.csv
+project folder:   python3 code/prep_unk.py   -> data/derived/visits/unk.csv
 Needs the OCR programs (Mac: brew install tesseract poppler) and: pip install pillow
 """
 import io
@@ -30,7 +30,8 @@ from PIL import Image
 import config
 
 PDF = config.VISITS_DIR / "unk.pdf"
-OUT = config.VISITS_DIR / "unk.csv"
+OUT = config.PREPPED_VISITS / "unk.csv"   # generated: kept out of data/raw
+OUT.parent.mkdir(parents=True, exist_ok=True)
 COLS = ["title", "date", "type", "city", "state", "status"]
 DATE = re.compile(r"(\d{1,2}/\d{1,2}/\d{4})")
 
