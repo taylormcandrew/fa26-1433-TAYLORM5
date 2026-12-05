@@ -322,7 +322,7 @@ def aggregate(v, unis, time_cols):
 
 def main():
     unis = config.load_universities()       # adds `exposed` from the rules in config.py
-    need = ["univ_id", "name", "state", "admit_rate_2021", "rep_share_2020", "complete_records"]
+    need = ["univ_id", "name", "state", "complete_records"]
     missing = [c for c in need if c not in unis.columns]
     if missing:
         sys.exit(f"data/raw/universities.csv is missing columns {missing}")

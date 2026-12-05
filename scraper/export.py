@@ -166,10 +166,10 @@ if __name__ == "__main__":
     unis = config.load_universities().set_index("univ_id")
     missing = sorted(keep - set(unis.index))
     if missing:
-        rows = "\n".join(f"{u},{lookup.get(u, ('', ''))[0]},{lookup.get(u, ('', ''))[1]},,,0"
+        rows = "\n".join(f"{u},{lookup.get(u, ('', ''))[0]},{lookup.get(u, ('', ''))[1]},0"
                          for u in missing)
         sys.exit("These scraped universities have no row in data/raw/universities.csv. Add these "
-                 "lines (univ_id,name,state,admit_rate_2021,rep_share_2020,complete_records), "
+                 "lines (univ_id,name,state,complete_records), "
                  f"check them, and rerun:\n{rows}")
 
     for univ, ev in events[events["univ_id"].isin(keep)].sort_values("date").groupby("univ_id"):

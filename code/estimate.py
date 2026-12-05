@@ -144,10 +144,6 @@ def wild_bootstrap_p(d, y, x_cols, fe_cols, w, g_codes, G, M, cluster_se, t_obs,
 # ---------------------------------------------------------------------------
 def run_specs(full, rng):
     p = full[full["n_matched"] > 0].copy()
-    median_admit = p.drop_duplicates("univ_id")["admit_rate_2021"].median()
-    p["selective"] = (p["admit_rate_2021"] < median_admit).astype(int)
-    p["tier_cycle"] = p["selective"].astype(str) + "_" + p["cycle"].astype(str)
-    p["post_x_repshare"] = p["post"] * p["rep_share_2020"]
     p_alt = full[full["n_matched_alt"] > 0]
     p_zip = full[full["n_zip"] > 0]
     pre_n = p[p["post"] == 0].groupby("univ_id")["n_matched"].sum()   # visits behind each baseline
@@ -160,32 +156,16 @@ def run_specs(full, rng):
         *[(f"(3) URM > {round(t * 100)}%", p, {**base, "y": f"y_{round(t * 100)}"})
           for t in sorted({config.URM_THRESHOLD, *config.ROBUST_THRESHOLDS})],   # fixed cutoffs
         ("(4) Drop 2023-24 cycle", p[p["cycle"] != config.FIRST_POST_CYCLE], base),
-        ("(5) Selectivity tier x cycle FE", p, {**base, "fe_cols": ["univ_id", "tier_cycle"]}),
-        ("(6) + Post x GOP vote share 2020", p, {**base, "x_cols": [TREAT, "post_x_repshare"]}),
-        ("(7) Complete records only", p[p["complete_records"] == 1], base),
-        ("(8) Incl. school-hosted fairs", p_alt,
+        ("(5) Complete records only", p[p["complete_records"] == 1], base),
+        ("(6) Incl. school-hosted fairs", p_alt,
          {**base, "y": f"{MAIN_Y}_alt", "weight": "n_matched_alt"}),
-        ("(9) ZIP-level URM share", p_zip, {**base, "y": ZIP_Y, "weight": "n_zip"}),
-        (f"(10) Baseline from >= {MIN_PRE_VISITS} pre-SFFA visits", p_big, base),
-        ("(11) Clustered by state", p, {**base, "cluster": "state"}),
+        ("(7) ZIP-level URM share", p_zip, {**base, "y": ZIP_Y, "weight": "n_zip"}),
+        (f"(8) Baseline from >= {MIN_PRE_VISITS} pre-SFFA visits", p_big, base),
+        ("(9) Clustered by state", p, {**base, "cluster": "state"}),
     ]
-
-    # Columns that need a university-level variable. If any university in the sample lacks it,
-    # the column is skipped with a message: otherwise a blank admit rate would put every
-    # university in one tier (silently repeating column 1), and a blank vote share would
-    # silently drop those universities.
-    needs = {"(5) Selectivity tier x cycle FE": "admit_rate_2021",
-             "(6) + Post x GOP vote share 2020": "rep_share_2020"}
-    unis_in_sample = p.drop_duplicates("univ_id")
 
     rows = []
     for name, data, kw in specs:
-        if name in needs:
-            blank = unis_in_sample.loc[unis_in_sample[needs[name]].isna(), "univ_id"]
-            if len(blank):
-                print(f"  {name}: skipped ({needs[name]} is blank for {len(blank)} of "
-                      f"{len(unis_in_sample)} universities in data/raw/universities.csv)")
-                continue
         if data.empty or data[kw["y"]].isna().all():
             print(f"  {name}: skipped (no data for {kw['y']})")
             continue

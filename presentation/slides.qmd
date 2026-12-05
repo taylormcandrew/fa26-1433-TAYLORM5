@@ -39,7 +39,7 @@ pct = lambda x: f"{abs(x) * 100:.1f}%"
 # Regression results (estimate.py)
 did = pd.read_csv(T / "did_results.csv")
 spec = lambda s: did[did["spec"].str.startswith(s)].iloc[0]
-main, rec = spec("(1)"), spec("(7)")
+main, rec = spec("(1)"), spec("(5)")
 ci_lo, ci_hi = main["coef"] - 1.96 * main["se"], main["coef"] + 1.96 * main["se"]
 n_neg, n_specs = int((did["coef"] < 0).sum()), len(did)
 n_sig = int((did["p_wild"] < 0.10).sum())

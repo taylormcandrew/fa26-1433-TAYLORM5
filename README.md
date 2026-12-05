@@ -89,9 +89,7 @@ $$Y_{it} = \alpha_i + \lambda_t + \beta\,(Post_t \times Exposed_i) + \varepsilon
   bootstrap p-value (Webb weights, 9,999 draws, seed 1433).
 
 Robustness columns: unweighted; share of visits to schools above 40/50/60% URM; dropping the
-2023-24 cycle; selectivity tier × cycle FE and Post × 2020 GOP vote share (these two run only once
-`admit_rate_2021` and `rep_share_2020` are filled in for every university in `universities.csv`;
-otherwise `estimate.py` skips them with a message); complete records only; counting fairs hosted
+2023-24 cycle; complete records only; counting fairs hosted
 at a single school; ZIP-level URM share; baselines from ≥ 20 pre-SFFA visits; clustering by state.
 
 ## Data collection (not part of `run.sh`)

@@ -8,7 +8,7 @@ at the path shown, then run `bash run.sh` from the project folder.
 
 | Path | Contents |
 |---|---|
-| `universities.csv` | one row per university: `univ_id, name, state, admit_rate_2021, rep_share_2020, complete_records`. `complete_records` = 1 for full records-request data, 0 for advertised events from calendars. Treatment status is computed in `code/config.py`, not stored here. |
+| `universities.csv` | one row per university: `univ_id, name, state, complete_records`. `complete_records` = 1 for full records-request data, 0 for advertised events from calendars. Treatment status is computed in `code/config.py`, not stored here. |
 
 ## University recruitment records (`visits/`)
 

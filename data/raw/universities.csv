@@ -1,30 +1,30 @@
-univ_id,name,state,admit_rate_2021,rep_share_2020,complete_records
-cu_boulder,University of Colorado Boulder,CO,,0.419,1
-uga,University of Georgia,GA,,,0
-berkeley,University of California-Berkeley,CA,,,0
-uidaho,University of Idaho,ID,,,0
-ipeds_102614,University of Alaska Fairbanks,AK,,,0
-ipeds_139940,Georgia State University,GA,,,0
-ipeds_161299,Maine Maritime Academy,ME,,,0
-ipeds_215275,University of Pittsburgh-Greensburg,PA,,,0
-ipeds_366252,Pennsylvania College of Technology,PA,,,0
-ipeds_377564,University of Washington-Tacoma Campus,WA,,,0
-montana_state,Montana State University,MT,,,1
-umass_amherst,University of Massachusetts-Amherst,MA,,,1
-uc_cincinnati,University of Cincinnati-Main Campus,OH,,,1
-umn_twin_cities,University of Minnesota-Twin Cities,MN,,,1
-tamu,Texas A&M University-College Station,TX,,,1
-vcu,Virginia Commonwealth University,VA,,,1
-uc_davis,University of California-Davis,CA,,,1
-wwu,Western Washington University,WA,,,1
-ttu,Texas Tech University,TX,,,1
-ut_austin,University of Texas at Austin,TX,,,1
-cu_denver,University of Colorado Denver,CO,,,1
-fsu,Florida State University,FL,,,1
-unf,University of North Florida,FL,,,1
-boise_state,Boise State University,ID,,,1
-unk,University of Nebraska at Kearney,NE,,,1
-uw_seattle,University of Washington-Seattle Campus,WA,,,1
-wmu,Western Michigan University,MI,,,1
-uconn,University of Connecticut,CT,,,1
-ohio_state,Ohio State University-Main Campus,OH,,,0
+univ_id,name,state,complete_records
+cu_boulder,University of Colorado Boulder,CO,1
+uga,University of Georgia,GA,0
+berkeley,University of California-Berkeley,CA,0
+uidaho,University of Idaho,ID,0
+ipeds_102614,University of Alaska Fairbanks,AK,0
+ipeds_139940,Georgia State University,GA,0
+ipeds_161299,Maine Maritime Academy,ME,0
+ipeds_215275,University of Pittsburgh-Greensburg,PA,0
+ipeds_366252,Pennsylvania College of Technology,PA,0
+ipeds_377564,University of Washington-Tacoma Campus,WA,0
+montana_state,Montana State University,MT,1
+umass_amherst,University of Massachusetts-Amherst,MA,1
+uc_cincinnati,University of Cincinnati-Main Campus,OH,1
+umn_twin_cities,University of Minnesota-Twin Cities,MN,1
+tamu,Texas A&M University-College Station,TX,1
+vcu,Virginia Commonwealth University,VA,1
+uc_davis,University of California-Davis,CA,1
+wwu,Western Washington University,WA,1
+ttu,Texas Tech University,TX,1
+ut_austin,University of Texas at Austin,TX,1
+cu_denver,University of Colorado Denver,CO,1
+fsu,Florida State University,FL,1
+unf,University of North Florida,FL,1
+boise_state,Boise State University,ID,1
+unk,University of Nebraska at Kearney,NE,1
+uw_seattle,University of Washington-Seattle Campus,WA,1
+wmu,Western Michigan University,MI,1
+uconn,University of Connecticut,CT,1
+ohio_state,Ohio State University-Main Campus,OH,0
