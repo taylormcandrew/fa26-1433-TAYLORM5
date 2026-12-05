@@ -11,6 +11,8 @@ estimate.py, summary_stats.py and the validation scripts:
   calendar_validation_montana_state.csv; validation/output/table4_calendar_validation.csv;
   data/derived/visits_clean.csv (for the share of exact school matches)
 """
+import re
+
 import pandas as pd
 
 import config
@@ -45,6 +47,15 @@ def tabular(df, name, align):
     (config.TABLES / f"{name}.tex").write_text(table + "\n")
 
 
+def decimals(df, cols=None, d=3):
+    """Write decimal cells with d decimals (0.24 -> "0.240"); leave counts and text alone."""
+    df = df.copy()
+    for c in cols or df.columns:
+        df[c] = [f"{float(v):.{d}f}" if re.fullmatch(r"[+-]?\d*\.\d+", str(v)) else v
+                 for v in df[c]]
+    return df
+
+
 pct = lambda x, d=1: f"{100 * x:.{d}f}"                       # 0.0319 -> "3.2"
 signed = lambda x, d=3: f"{x:+.{d}f}"                         # 0.009 -> "+0.009"
 
@@ -68,7 +79,9 @@ stat("max-match-rate-pct", pct(t1["Match rate"].max(), 0))
 stat("min-match-rate-pct", pct(t1["Match rate"].min(), 0))
 stat("min-baseline", f"{t1['URM share before'].min():.2f}")
 stat("max-baseline", f"{t1['URM share before'].max():.2f}")
-tabular(t1, "table1-sample", "lllllrrrrrr")
+t1_out = decimals(decimals(t1, ["Match rate"], 2),
+                  ["URM share before", "URM share after", "After / before"])
+tabular(t1_out, "table1-sample", "lllllrrrrrr")
 
 # Share of matched visits found by exact matching (rules 1-3 in the paper: an NCES ID in the
 # record, or an exact standardized name within ZIP, city/state, or state)
@@ -81,7 +94,7 @@ exact = m["match_method"].isin(["nces_id_in_file", "name_zip", "name_city_state"
 stat("exact-match-pct", pct(exact.mean(), 0))
 
 # ---- Before vs after by group (Table 2) -----------------------------------------------------
-t2 = pd.read_csv(config.TABLES / "table2_by_group.csv").fillna("")
+t2 = pd.read_csv(config.TABLES / "table2_by_group.csv", dtype=str).fillna("")
 t2 = t2.rename(columns={t2.columns[0]: ""})
 val = lambda row, col: float(t2.iloc[row][col])
 stat("treat-urm-before", t2.iloc[2]["Before SFFA"])
@@ -91,7 +104,7 @@ stat("control-urm-after", t2.iloc[6]["After SFFA"])
 stat("treat-index-after-pct", f"{100 * val(1, 'After SFFA'):.3g}")       # 0.997 -> "99.7"
 stat("control-index-after-pct", f"{100 * val(5, 'After SFFA'):.3g}")     # 1.020 -> "102"
 stat("raw-did", signed(val(1, "Change") - val(5, "Change")))
-tabular(t2, "table2-by-group", "lrrr")
+tabular(decimals(t2), "table2-by-group", "lrrr")
 
 # ---- Calendar validation (Table 3) ----------------------------------------------------------
 mt = pd.read_csv(config.TABLES / "calendar_validation_montana_state.csv")
@@ -103,7 +116,7 @@ stat("msu-recall-by-cycle", "; ".join(f"{r.cycle}: {pct(r.recall, 0)}\\%"
 t3 = pd.read_csv(VAL / "table4_calendar_validation.csv", dtype=str).fillna("")
 t3[["Observations", "Linked to a high school"]] = t3[["Observations", "Linked to a high school"]].apply(
     lambda c: c.str.replace(r"\.0$", "", regex=True))
-tabular(t3, "table3-validation", "llrrrrr")
+tabular(decimals(t3), "table3-validation", "llrrrrr")
 
 # ---- Event study (Figure 4) -----------------------------------------------------------------
 es = pd.read_csv(config.TABLES / "event_study_cycle.csv")

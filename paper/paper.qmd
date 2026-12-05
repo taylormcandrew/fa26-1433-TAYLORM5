@@ -2,6 +2,7 @@
 title: "University Recruiting After the SFFA Decision"
 author: "Taylor McAndrew"
 date: "December 2026"
+date-format: "MMMM YYYY"
 format: pdf
 geometry: margin=1in
 number-sections: true
