@@ -60,7 +60,7 @@ first run and then reused.
 | Match visits to high schools and ZIPs; university × cycle panel | `code/build_panel.py` | `data/derived/visits_clean.csv`, `panel_cycle.csv`, `panel_semester.csv`, `output/unmatched_schools.csv` |
 | Difference-in-differences, robustness, event studies | `code/estimate.py` | `output/tables/did_results.*`, `event_study_*.csv`, `leave_one_out.csv`, `descriptives.csv`, `trends_by_university.csv`, `prepost_by_university.csv`; `output/figures/trends.png`, `event_study_*.png` |
 | Summary tables and histograms for the data section | `code/summary_stats.py` | `output/tables/table1_sample.csv`, `table2_by_group.csv`, `summary_tables.html`; `output/figures/hist_urm_*.png` |
-| Validation: public calendars vs records requests (CU Boulder, Montana State) | `validation/compare_cu.py`, `compare_cu_map.py`, `code/validate_calendar.py` | `validation/output/`, `output/tables/calendar_validation_montana_state.csv` |
+| Validation: public calendars vs records requests (CU Boulder, Montana State) | `validation/compare_cu_map.py`, `code/validate_calendar.py` | `validation/output/`, `output/tables/calendar_validation_montana_state.csv` |
 | Every number and table the paper quotes | `code/paper_results.py` | `output/stats/*.txt`, `output/tables/table*.tex` |
 | Paper (reads `\stat{}`, `\tbl{}`, `\fig{}` from `output/`) | `paper/paper.qmd`, `paper/references.bib` (Quarto) | `paper/paper.pdf` |
 | Slides (every number read from `output/`) | `presentation/slides.qmd` (Quarto) | `presentation/slides.html` |
@@ -107,7 +107,7 @@ the archive changes.
 | `scraper/harvest.py` | collects every event from every archived copy of each calendar | `scraper/output/events.csv`, `coverage.csv` |
 | `scraper/extra_sites.py` | six universities with non-Slate schedules | `scraper/output/extra_events.csv`, `extra_coverage.csv` |
 | `scraper/check_archive.sh`, `check_candidates.sh`, `list_pages.sh` | count the archive's saved copies of candidate pages before and after SFFA, to decide which to harvest | printed to the screen; chosen pages go in `scraper/new_calendars.csv` / `calendars.csv` |
-| `validation/scrape_cu.py` | CU Boulder's public calendar, for validation only | `validation/output/cu_calendar_*.csv` |
+| `validation/scrape_cu.py`, then `validation/compare_cu.py` | optional second CU Boulder check against its scraped event calendar (the last scrape saved no events, so the paper uses the map-pin comparison instead) | `validation/output/cu_calendar_*.csv`, `validation_cu.csv` |
 
 Matching quality (CU Boulder): 85.5% of 3,382 eligible visits match a high school with
 demographics; a hand check of 75 random matches found all 75 correct. Unmatched schools are listed

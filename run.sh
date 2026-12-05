@@ -28,7 +28,6 @@ python code/estimate.py              # DiD, robustness, event studies -> output/
 python code/summary_stats.py         # Tables 1-2 and URM histograms -> output/
 
 # 5. Validation: public calendars vs records requests (CU Boulder, Montana State)
-python validation/compare_cu.py
 python validation/compare_cu_map.py
 python code/validate_calendar.py
 
